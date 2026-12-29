@@ -1,32 +1,276 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#050816"><link rel="manifest" href="manifest.json"><title>NEON RACER V3</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050816;color:#fff;font-family:Arial,sans-serif;touch-action:manipulation}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:bold}.pill{background:#07152de8;border:1px solid #16e0ff99;border-radius:12px;padding:9px 11px;font-size:14px}#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,390px);text-align:center;background:#07152df2;border:1px solid #16e0ff;border-radius:20px;padding:20px}h1{margin:5px 0 8px;font-size:30px;color:#19dcff;text-shadow:0 0 15px #00d9ff}button{background:#00d9ff;color:#00101b;border:0;border-radius:12px;padding:12px 17px;font-weight:bold;font-size:16px;margin:5px}button.secondary{background:#192b49;color:#fff;border:1px solid #00d9ff}#controls{position:fixed;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}#controls button{pointer-events:auto;width:74px;height:62px;font-size:26px;background:#07152de8;color:white;border:1px solid #00d9ff}#nitro{position:fixed;bottom:88px;right:18px;background:#ff35ad;color:white}#pause{position:fixed;top:65px;right:12px;background:#192b49;color:white;border:1px solid #00d9ff;font-size:13px}#garage{display:none;position:fixed;inset:0;background:#050816f5;align-items:center;justify-content:center;text-align:center}#garageBox{width:85%;max-width:360px;background:#07152d;border:1px solid #00d9ff;border-radius:18px;padding:20px}.small{font-size:12px;opacity:.8;line-height:1.5}#toast{position:fixed;bottom:165px;left:50%;transform:translateX(-50%);background:#07152dee;padding:9px 15px;border-radius:12px;border:1px solid #00d9ff;display:none}
-</style></head><body><div id="game"></div><div id="hud"><div class="pill">🏁 NEON RACER V3</div><div class="pill">स्कोर <span id="score">0</span> · 🪙 <span id="coins">0</span></div></div><button id="pause">Ⅱ PAUSE</button><div id="panel"><h1>NEON RACER V3</h1><p>3D हाईवे रेसिंग</p><p class="small">कार बचाओ • सिक्के कमाओ • नाइट्रो चलाओ</p><button id="start">RACE शुरू करो</button><button class="secondary" id="garageBtn">🚘 GARAGE</button><p class="small">◀ ▶ से कार मोड़ो · ⚡ से नाइट्रो</p></div><div id="controls"><button id="left">◀</button><button id="right">▶</button></div><button id="nitro">⚡ NITRO</button><div id="toast"></div><div id="garage"><div id="garageBox"><h2>🚘 CAR GARAGE</h2><h3 id="carName">NEON BLUE</h3><p id="carInfo">तुम्हारी चुनी हुई कार</p><button class="secondary" id="prev">◀</button><button id="choose">SELECT</button><button class="secondary" id="next">▶</button><p class="small" id="carCost"></p><button class="secondary" id="closeGarage">बंद करो</button></div></div>
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050816">
+<link rel="manifest" href="manifest.json">
+<title>NEON RACER V3</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050816;color:#fff;font-family:Arial,sans-serif;touch-action:manipulation}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:bold}
+.pill{background:#07152de8;border:1px solid #16e0ff99;border-radius:12px;padding:9px 11px;font-size:14px}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,390px);text-align:center;background:#07152df2;border:1px solid #16e0ff;border-radius:20px;padding:20px}
+h1{margin:5px 0 8px;font-size:30px;color:#19dcff;text-shadow:0 0 15px #00d9ff}
+button{background:#00d9ff;color:#00101b;border:0;border-radius:12px;padding:12px 17px;font-weight:bold;font-size:16px;margin:5px}
+button.secondary{background:#192b49;color:#fff;border:1px solid #00d9ff}
+#controls{position:fixed;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+#controls button{pointer-events:auto;width:74px;height:62px;font-size:26px;background:#07152de8;color:white;border:1px solid #00d9ff}
+#nitro{position:fixed;bottom:88px;right:18px;background:#ff35ad;color:white}
+#pause{position:fixed;top:65px;right:12px;background:#192b49;color:white;border:1px solid #00d9ff;font-size:13px}
+#soundToggle{position:fixed;top:65px;left:12px;background:#192b49;color:white;border:1px solid #00d9ff;font-size:13px}
+#garage{display:none;position:fixed;inset:0;background:#050816f5;align-items:center;justify-content:center;text-align:center}
+#garageBox{width:85%;max-width:360px;background:#07152d;border:1px solid #00d9ff;border-radius:18px;padding:20px}
+.small{font-size:12px;opacity:.8;line-height:1.5}
+#toast{position:fixed;bottom:165px;left:50%;transform:translateX(-50%);background:#07152dee;padding:9px 15px;border-radius:12px;border:1px solid #00d9ff;display:none}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="pill">🏁 NEON RACER V3</div>
+  <div class="pill">स्कोर <span id="score">0</span> · 🪙 <span id="coins">0</span></div>
+</div>
+<button id="soundToggle" class="secondary">🔊 SOUND ON</button>
+<button id="pause">Ⅱ PAUSE</button>
+<div id="panel">
+  <h1>NEON RACER V3</h1><p>3D हाईवे रेसिंग</p>
+  <p class="small">कार बचाओ • सिक्के कमाओ • नाइट्रो चलाओ</p>
+  <button id="start">RACE शुरू करो</button>
+  <button class="secondary" id="garageBtn">🚘 GARAGE</button>
+  <p class="small">◀ ▶ से कार मोड़ो · ⚡ से नाइट्रो</p>
+</div>
+<div id="controls"><button id="left">◀</button><button id="right">▶</button></div>
+<button id="nitro">⚡ NITRO</button>
+<div id="toast"></div>
+<div id="garage">
+  <div id="garageBox">
+    <h2>🚘 CAR GARAGE</h2><h3 id="carName">NEON BLUE</h3>
+    <p id="carInfo">तुम्हारी चुनी हुई कार</p>
+    <button class="secondary" id="prev">◀</button><button id="choose">SELECT</button><button class="secondary" id="next">▶</button>
+    <p class="small" id="carCost"></p><button class="secondary" id="closeGarage">बंद करो</button>
+  </div>
+</div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=s=>document.querySelector(s),scene=new THREE.Scene();scene.background=new THREE.Color(0x050816);scene.fog=new THREE.Fog(0x050816,35,135);
-const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,220);camera.position.set(0,7,12);camera.lookAt(0,0,-12);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);$('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9adfff,0x17102a,2.1));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-5,12,8);scene.add(sun);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(12,180),new THREE.MeshStandardMaterial({color:0x171d35,roughness:.8}));road.rotation.x=-Math.PI/2;road.position.z=-50;scene.add(road);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x080d20}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-45);scene.add(floor);
-const strips=[];for(let z=10;z>-140;z-=8){let m=new THREE.Mesh(new THREE.BoxGeometry(.14,.04,3),new THREE.MeshBasicMaterial({color:0x00dfff}));m.position.set(0,.04,z);scene.add(m);strips.push(m)}
+
+const $=s=>document.querySelector(s);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x050816);
+scene.fog=new THREE.Fog(0x050816,35,135);
+const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,220);
+camera.position.set(0,7,12);camera.lookAt(0,0,-12);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+$('#game').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9adfff,0x17102a,2.1));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-5,12,8);scene.add(sun);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(12,180),new THREE.MeshStandardMaterial({color:0x171d35,roughness:.8}));
+road.rotation.x=-Math.PI/2;road.position.z=-50;scene.add(road);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x080d20}));
+floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-45);scene.add(floor);
+const strips=[];
+for(let z=10;z>-140;z-=8){let m=new THREE.Mesh(new THREE.BoxGeometry(.14,.04,3),new THREE.MeshBasicMaterial({color:0x00dfff}));m.position.set(0,.04,z);scene.add(m);strips.push(m)}
 for(let x of [-6.1,6.1]){let rail=new THREE.Mesh(new THREE.BoxGeometry(.14,.35,180),new THREE.MeshBasicMaterial({color:0xff2caa}));rail.position.set(x,.15,-50);scene.add(rail)}
-const carColors=[0x00dfff,0xff2caa,0xffd447,0x9b65ff],carNames=['NEON BLUE','PINK FLASH','GOLD STORM','PURPLE BOLT'],costs=[0,35,70,110];
-function makeCar(color){const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.24});let b=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,2.8),mat);b.position.y=.65;g.add(b);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.12,.48,1.25),new THREE.MeshStandardMaterial({color:0x172a48,metalness:.35,roughness:.2}));cabin.position.set(0,1.12,-.15);g.add(cabin);for(let x of [-.82,.82])for(let z of [-.85,.85]){let w=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,.55),new THREE.MeshStandardMaterial({color:0x050505}));w.position.set(x,.42,z);g.add(w)}return g}
-let coins=Number(localStorage.nr3Coins||0),owned=JSON.parse(localStorage.nr3Owned||'[true,false,false,false]'),selected=Number(localStorage.nr3Car||0);const player=makeCar(carColors[selected]);player.position.set(0,0,5);scene.add(player);
-const traffic=[],pickups=[];let running=false,paused=false,score=0,frame=0,spawnCount=0,nitro=false,gameSpeed=.55;$('#coins').textContent=coins;
-function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',1300)}function steer(d){if(running&&!paused)player.position.x=THREE.MathUtils.clamp(player.position.x+d,-4.2,4.2)}
-$('#left').onclick=()=>steer(-1.05);$('#right').onclick=()=>steer(1.05);$('#nitro').onpointerdown=e=>{e.preventDefault();nitro=true};$('#nitro').onpointerup=$('#nitro').onpointerleave=()=>nitro=false;
-function spawnTraffic(){let c=makeCar([0xff385c,0xffa928,0x9b65ff,0x52e36b][Math.floor(Math.random()*4)]);c.position.set([-3.5,0,3.5][Math.floor(Math.random()*3)],0,-105);scene.add(c);traffic.push(c)}
-function spawnCoin(){let m=new THREE.Mesh(new THREE.TorusGeometry(.38,.12,8,18),new THREE.MeshBasicMaterial({color:0xffd447}));m.position.set([-3.5,0,3.5][Math.floor(Math.random()*3)],1,-105);scene.add(m);pickups.push(m)}
-function setGarage(){let i=garageIndex;$('#carName').textContent=carNames[i];$('#carInfo').textContent=owned[i]?'यह कार तुम्हारी है':'इस कार को अनलॉक करो';$('#carCost').textContent=owned[i]?'':`कीमत: ${costs[i]} coins · तुम्हारे coins: ${coins}`;$('#choose').textContent=owned[i]?'SELECT':'UNLOCK'}
-let garageIndex=selected;$('#garageBtn').onclick=()=>{$('#garage').style.display='flex';garageIndex=selected;setGarage()};$('#closeGarage').onclick=()=>$('#garage').style.display='none';$('#prev').onclick=()=>{garageIndex=(garageIndex+3)%4;setGarage()};$('#next').onclick=()=>{garageIndex=(garageIndex+1)%4;setGarage()};
-$('#choose').onclick=()=>{if(!owned[garageIndex]){if(coins<costs[garageIndex]){toast('और coins कमाओ!');return}coins-=costs[garageIndex];owned[garageIndex]=true;localStorage.nr3Coins=coins;localStorage.nr3Owned=JSON.stringify(owned);$('#coins').textContent=coins;toast('नई कार अनलॉक!')}selected=garageIndex;localStorage.nr3Car=selected;player.children[0].material.color.setHex(carColors[selected]);setGarage();$('#garage').style.display='none'};
-function start(){$('#panel').style.display='none';score=0;frame=0;running=true;paused=false;$('#pause').textContent='Ⅱ PAUSE';$('#start').onclick=start}
-$('#start').onclick=start;$('#pause').onclick=()=>{if(!running)return;paused=!paused;$('#pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('#panel').style.display=paused?'block':'none';if(paused){$('#panel h1').textContent='PAUSED';$('#panel p').textContent='रेस रोक दी गई है';$('#start').textContent='RESUME';$('#start').onclick=()=>{paused=false;$('#panel').style.display='none';$('#pause').textContent='Ⅱ PAUSE';$('#start').onclick=start}}else{$('#start').textContent='RACE शुरू करो'}};
-function crash(){running=false;paused=false;$('#panel').style.display='block';$('#panel h1').textContent='CRASH!';$('#panel p').textContent='तुम्हारा स्कोर: '+Math.floor(score);$('#start').textContent='PLAY AGAIN';$('#start').onclick=start}
-let last=0;function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last)/16.67,2)||1;last=t;if(running&&!paused){frame+=dt;score+=dt*(nitro?2:1);gameSpeed=nitro?1.05:.55;for(const m of strips){m.position.z+=gameSpeed*dt*2.2;if(m.position.z>13)m.position.z=-140}if(frame-spawnCount>68){spawnTraffic();spawnCount=frame}if(Math.floor(frame)%155===0&&Math.floor(frame)!==0)spawnCoin();
-for(let i=traffic.length-1;i>=0;i--){let c=traffic[i];c.position.z+=gameSpeed*dt*1.9;if(c.position.z>13){scene.remove(c);traffic.splice(i,1);coins++;localStorage.nr3Coins=coins;$('#coins').textContent=coins;continue}if(Math.abs(c.position.x-player.position.x)<1.45&&Math.abs(c.position.z-player.position.z)<2.15)crash()}
-for(let i=pickups.length-1;i>=0;i--){let p=pickups[i];p.position.z+=gameSpeed*dt*2;p.rotation.z+=.08*dt;if(p.position.z>13){scene.remove(p);pickups.splice(i,1);continue}if(Math.abs(p.position.x-player.position.x)<1.2&&Math.abs(p.position.z-player.position.z)<2){coins+=5;localStorage.nr3Coins=coins;$('#coins').textContent=coins;scene.remove(p);pickups.splice(i,1);toast('+5 coins!')}}$('#score').textContent=Math.floor(score)}renderer.render(scene,camera)}requestAnimationFrame(loop);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+
+const carColors=[0x00dfff,0xff2caa,0xffd447,0x9b65ff];
+const carNames=['NEON BLUE','PINK FLASH','GOLD STORM','PURPLE BOLT'],costs=[0,35,70,110];
+function makeCar(color){
+  const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.24});
+  let b=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,2.8),mat);b.position.y=.65;g.add(b);
+  let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.12,.48,1.25),new THREE.MeshStandardMaterial({color:0x172a48,metalness:.35,roughness:.2}));
+  cabin.position.set(0,1.12,-.15);g.add(cabin);
+  for(let x of [-.82,.82])for(let z of [-.85,.85]){let w=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,.55),new THREE.MeshStandardMaterial({color:0x050505}));w.position.set(x,.42,z);g.add(w)}
+  return g;
+}
+
+/* AUDIO: generated with Web Audio API; no extra sound files are needed. */
+let audioCtx=null,masterGain=null,musicGain=null,engineGain=null,engineOsc=null;
+let soundEnabled=true,musicTimer=null,musicStep=0;
+function initAudio(){
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioCtx=new AC();
+    masterGain=audioCtx.createGain();masterGain.gain.value= soundEnabled?0.72:0;
+    masterGain.connect(audioCtx.destination);
+    musicGain=audioCtx.createGain();musicGain.gain.value=0.18;musicGain.connect(masterGain);
+    engineGain=audioCtx.createGain();engineGain.gain.value=0;engineGain.connect(masterGain);
+    engineOsc=audioCtx.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=58;engineOsc.connect(engineGain);engineOsc.start();
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function setSound(on){
+  soundEnabled=on;
+  if(audioCtx&&masterGain)masterGain.gain.setTargetAtTime(on?0.72:0,audioCtx.currentTime,.04);
+  $('#soundToggle').textContent=on?'🔊 SOUND ON':'🔇 SOUND OFF';
+}
+function tone(freq,duration,type='sine',volume=.18,slide=0){
+  if(!soundEnabled)return;initAudio();if(!audioCtx)return;
+  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,now);
+  if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.015);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.03);
+}
+function noiseBurst(duration=.35,volume=.3){
+  if(!soundEnabled)return;initAudio();if(!audioCtx)return;
+  const length=Math.floor(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const src=audioCtx.createBufferSource(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  src.buffer=buffer;filter.type='lowpass';filter.frequency.value=950;
+  gain.gain.setValueAtTime(volume,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+  src.connect(filter);filter.connect(gain);gain.connect(masterGain);src.start();
+}
+function buttonSound(){tone(620,.055,'square',.07,-180)}
+function nitroSound(){tone(170,.55,'sawtooth',.22,950);noiseBurst(.22,.12)}
+function crashSound(){noiseBurst(.65,.48);tone(105,.55,'triangle',.32,-65)}
+function coinSound(){tone(880,.12,'sine',.19,280);setTimeout(()=>tone(1320,.18,'sine',.15,180),85)}
+function gameOverSound(){tone(440,.22,'triangle',.2,-100);setTimeout(()=>tone(330,.28,'triangle',.2,-100),190);setTimeout(()=>tone(220,.55,'triangle',.22,-90),430)}
+function startEngine(){
+  initAudio();if(!audioCtx||!engineGain)return;
+  engineGain.gain.setTargetAtTime(.055,audioCtx.currentTime,.18);
+}
+function stopEngine(){if(audioCtx&&engineGain)engineGain.gain.setTargetAtTime(0,audioCtx.currentTime,.12)}
+function updateEngine(){
+  if(audioCtx&&engineOsc&&running&&!paused){
+    const target=nitro?112:65;
+    engineOsc.frequency.setTargetAtTime(target,audioCtx.currentTime,.08);
+  }
+}
+function startMusic(){
+  initAudio();if(!audioCtx||musicTimer)return;
+  const notes=[220,261.63,329.63,293.66,196,246.94,293.66,261.63];
+  const tick=()=>{
+    if(!musicTimer)return;
+    if(running&&!paused&&soundEnabled){
+      const f=notes[musicStep%notes.length];
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),now=audioCtx.currentTime;
+      osc.type='triangle';osc.frequency.value=f;
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.24);
+      osc.connect(gain);gain.connect(musicGain);osc.start(now);osc.stop(now+.26);
+      musicStep++;
+    }
+    musicTimer=setTimeout(tick,260);
+  };
+  musicTimer=setTimeout(tick,80);
+}
+function stopMusic(){if(musicTimer){clearTimeout(musicTimer);musicTimer=null}}
+$('#soundToggle').onclick=()=>{initAudio();setSound(!soundEnabled)};
+// First touch/click unlocks audio on mobile browsers. All button taps get a UI click sound.
+document.addEventListener('click',e=>{
+  if(e.target.closest('button')){
+    initAudio();
+    if(e.target.closest('#soundToggle'))return;
+    buttonSound();
+  }
+});
+
+let coins=Number(localStorage.nr3Coins||0);
+let owned=JSON.parse(localStorage.nr3Owned||'[true,false,false,false]');
+let selected=Number(localStorage.nr3Car||0);
+const player=makeCar(carColors[selected]);player.position.set(0,0,5);scene.add(player);
+const traffic=[],pickups=[];
+let running=false,paused=false,score=0,frame=0,spawnCount=0,nitro=false,gameSpeed=.55;
+$('#coins').textContent=coins;
+function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',1300)}
+function steer(d){if(running&&!paused)player.position.x=THREE.MathUtils.clamp(player.position.x+d,-4.2,4.2)}
+$('#left').onclick=()=>steer(-1.05);
+$('#right').onclick=()=>steer(1.05);
+$('#nitro').onpointerdown=e=>{e.preventDefault();if(running&&!paused&&!nitro)nitroSound();nitro=true};
+$('#nitro').onpointerup=$('#nitro').onpointerleave=()=>nitro=false;
+function spawnTraffic(){
+  let c=makeCar([0xff385c,0xffa928,0x9b65ff,0x52e36b][Math.floor(Math.random()*4)]);
+  c.position.set([-3.5,0,3.5][Math.floor(Math.random()*3)],0,-105);scene.add(c);traffic.push(c);
+}
+function spawnCoin(){
+  let m=new THREE.Mesh(new THREE.TorusGeometry(.38,.12,8,18),new THREE.MeshBasicMaterial({color:0xffd447}));
+  m.position.set([-3.5,0,3.5][Math.floor(Math.random()*3)],1,-105);scene.add(m);pickups.push(m);
+}
+function setGarage(){
+  let i=garageIndex;$('#carName').textContent=carNames[i];
+  $('#carInfo').textContent=owned[i]?'यह कार तुम्हारी है':'इस कार को अनलॉक करो';
+  $('#carCost').textContent=owned[i]?'':`कीमत: ${costs[i]} coins · तुम्हारे coins: ${coins}`;
+  $('#choose').textContent=owned[i]?'SELECT':'UNLOCK';
+}
+let garageIndex=selected;
+$('#garageBtn').onclick=()=>{$('#garage').style.display='flex';garageIndex=selected;setGarage()};
+$('#closeGarage').onclick=()=>$('#garage').style.display='none';
+$('#prev').onclick=()=>{garageIndex=(garageIndex+3)%4;setGarage()};
+$('#next').onclick=()=>{garageIndex=(garageIndex+1)%4;setGarage()};
+$('#choose').onclick=()=>{
+  if(!owned[garageIndex]){
+    if(coins<costs[garageIndex]){toast('और coins कमाओ!');return}
+    coins-=costs[garageIndex];owned[garageIndex]=true;
+    localStorage.nr3Coins=coins;localStorage.nr3Owned=JSON.stringify(owned);
+    $('#coins').textContent=coins;coinSound();toast('नई कार अनलॉक!');
+  }
+  selected=garageIndex;localStorage.nr3Car=selected;
+  player.children[0].material.color.setHex(carColors[selected]);
+  setGarage();$('#garage').style.display='none';
+};
+function start(){
+  initAudio();startMusic();startEngine();
+  $('#panel').style.display='none';score=0;frame=0;running=true;paused=false;nitro=false;
+  $('#pause').textContent='Ⅱ PAUSE';$('#start').textContent='RACE शुरू करो';$('#start').onclick=start;
+}
+$('#start').onclick=start;
+$('#pause').onclick=()=>{
+  if(!running)return;
+  paused=!paused;$('#pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';
+  $('#panel').style.display=paused?'block':'none';
+  if(paused){
+    stopEngine();$('#panel h1').textContent='PAUSED';$('#panel p').textContent='रेस रोक दी गई है';
+    $('#start').textContent='RESUME';
+    $('#start').onclick=()=>{initAudio();paused=false;$('#panel').style.display='none';$('#pause').textContent='Ⅱ PAUSE';startEngine();$('#start').onclick=start};
+  }else{$('#start').textContent='RACE शुरू करो'}
+};
+function crash(){
+  if(!running)return;
+  crashSound();gameOverSound();stopEngine();stopMusic();
+  running=false;paused=false;nitro=false;
+  $('#panel').style.display='block';$('#panel h1').textContent='CRASH!';
+  $('#panel p').textContent='तुम्हारा स्कोर: '+Math.floor(score);
+  $('#start').textContent='PLAY AGAIN';$('#start').onclick=start;
+}
+let last=0;
+function loop(t){
+  requestAnimationFrame(loop);let dt=Math.min((t-last)/16.67,2)||1;last=t;
+  if(running&&!paused){
+    frame+=dt;score+=dt*(nitro?2:1);gameSpeed=nitro?1.05:.55;updateEngine();
+    for(const m of strips){m.position.z+=gameSpeed*dt*2.2;if(m.position.z>13)m.position.z=-140}
+    if(frame-spawnCount>68){spawnTraffic();spawnCount=frame}
+    if(Math.floor(frame)%155===0&&Math.floor(frame)!==0)spawnCoin();
+    for(let i=traffic.length-1;i>=0;i--){
+      let c=traffic[i];c.position.z+=gameSpeed*dt*1.9;
+      if(c.position.z>13){scene.remove(c);traffic.splice(i,1);coins++;localStorage.nr3Coins=coins;$('#coins').textContent=coins;continue}
+      if(Math.abs(c.position.x-player.position.x)<1.45&&Math.abs(c.position.z-player.position.z)<2.15){crash();break}
+    }
+    for(let i=pickups.length-1;i>=0;i--){
+      let p=pickups[i];p.position.z+=gameSpeed*dt*2;p.rotation.z+=.08*dt;
+      if(p.position.z>13){scene.remove(p);pickups.splice(i,1);continue}
+      if(Math.abs(p.position.x-player.position.x)<1.2&&Math.abs(p.position.z-player.position.z)<2){
+        coins+=5;localStorage.nr3Coins=coins;$('#coins').textContent=coins;
+        coinSound();scene.remove(p);pickups.splice(i,1);toast('+5 coins!');
+      }
+    }
+    $('#score').textContent=Math.floor(score);
+  }
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
