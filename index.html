@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Neon Racer</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050816;font-family:Arial,sans-serif;color:white}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:bold;text-shadow:0 2px 4px #000}
+.pill{background:#07152ddd;border:1px solid #16e0ff88;border-radius:12px;padding:9px 12px}
+#message{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;background:#07152deF;border:1px solid #16e0ff;border-radius:18px;padding:22px;min-width:250px}
+button{background:#00d9ff;color:#00101b;border:0;border-radius:12px;padding:12px 18px;font-weight:bold;font-size:16px;margin:5px}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px}
+#controls button{width:76px;height:64px;font-size:26px;background:#07152dcc;color:white;border:1px solid #00d9ff}
+#nitro{position:fixed;bottom:96px;right:20px;background:#ff3bba;color:white}
+#garage{display:none;position:fixed;inset:0;background:#050816ee;align-items:center;justify-content:center;text-align:center}
+.small{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div class="pill">🏁 NEON RACER</div><div class="pill">Score: <span id="score">0</span> · Coins: <span id="coins">0</span></div></div>
+<div id="message"><h1>NEON RACER</h1><p>3D endless racing</p><button id="start">START RACE</button><button id="garageBtn">GARAGE</button><div class="small">Steer with ◀ ▶ · Nitro with ⚡</div></div>
+<div id="controls"><button id="left">◀</button><button id="right">▶</button></div>
+<button id="nitro">⚡ NITRO</button>
+<div id="garage"><div><h2>GARAGE</h2><p id="carName">Neon Blue</p><button id="prev">◀</button><button id="select">SELECT</button><button id="next">▶</button><p>Unlock cars with coins in future updates.</p><button id="closeGarage">CLOSE</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x050816); scene.fog=new THREE.Fog(0x050816,35,125);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200); camera.position.set(0,7,12); camera.lookAt(0,0,-10);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x8acfff,0x15102a,2));
+const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-5,12,8);scene.add(light);
+const roadMat=new THREE.MeshStandardMaterial({color:0x171d35,roughness:.8});
+const road=new THREE.Mesh(new THREE.PlaneGeometry(12,150),roadMat);road.rotation.x=-Math.PI/2;road.position.z=-45;scene.add(road);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x080d20}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.position.z=-40;scene.add(ground);
+const marks=[];
+for(let z=8;z>-120;z-=8){let m=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,3),new THREE.MeshBasicMaterial({color:0x00dfff}));m.position.set(0,.04,z);scene.add(m);marks.push(m)}
+for(const x of [-6.1,6.1]){let rail=new THREE.Mesh(new THREE.BoxGeometry(.15,.35,150),new THREE.MeshBasicMaterial({color:0xff2caa}));rail.position.set(x,.15,-45);scene.add(rail)}
+const colors=[0x00dfff,0xff2caa,0xffd447];let carIndex=0;
+function makeCar(color){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,2.8),new THREE.MeshStandardMaterial({color,metalness:.5,roughness:.25}));body.position.y=.65;g.add(body);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.15,.48,1.25),new THREE.MeshStandardMaterial({color:0x172a48,metalness:.4,roughness:.2}));cabin.position.set(0,1.12,-.15);g.add(cabin);for(let x of [-.82,.82])for(let z of [-.85,.85]){let w=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,.55),new THREE.MeshStandardMaterial({color:0x050505}));w.position.set(x,.42,z);g.add(w)}return g}
+const player=makeCar(colors[0]);player.position.set(0,0,5);scene.add(player);
+const traffic=[];function spawn(){let c=makeCar([0xff385c,0xffa928,0x9b65ff][Math.floor(Math.random()*3)]);c.position.set([-3.5,0,3.5][Math.floor(Math.random()*3)],0,-90);scene.add(c);traffic.push(c)}
+let running=false,score=0,coins=Number(localStorage.nrCoins||0),speed=.55,nitro=0,last=0,spawnTimer=0;
+const scoreEl=document.querySelector('#score'),coinsEl=document.querySelector('#coins');coinsEl.textContent=coins;
+function steer(d){if(running)player.position.x=THREE.MathUtils.clamp(player.position.x+d,-4.2,4.2)}
+document.querySelector('#left').onclick=()=>steer(-1.15);document.querySelector('#right').onclick=()=>steer(1.15);
+let holdNitro=false;const nit=document.querySelector('#nitro');nit.onpointerdown=()=>holdNitro=true;nit.onpointerup=nit.onpointerleave=()=>holdNitro=false;
+function start(){document.querySelector('#message').style.display='none';running=true;score=0;player.position.x=0}
+document.querySelector('#start').onclick=start;
+const garage=document.querySelector('#garage');document.querySelector('#garageBtn').onclick=()=>garage.style.display='flex';document.querySelector('#closeGarage').onclick=()=>garage.style.display='none';
+function updateGarage(){document.querySelector('#carName').textContent=['Neon Blue','Pink Flash','Gold Storm'][carIndex]}
+document.querySelector('#prev').onclick=()=>{carIndex=(carIndex+2)%3;updateGarage()};document.querySelector('#next').onclick=()=>{carIndex=(carIndex+1)%3;updateGarage()};
+document.querySelector('#select').onclick=()=>{player.children[0].material.color.setHex(colors[carIndex]);garage.style.display='none'};
+function end(){running=false;document.querySelector('#message').style.display='block';document.querySelector('#message h1').textContent='CRASH!';document.querySelector('#message p').textContent='Score: '+Math.floor(score);document.querySelector('#start').textContent='PLAY AGAIN'}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/16.67,2)||1;last=t;
+ if(running){score+=dt*(holdNitro?2:1);speed=holdNitro?1.05:.55;for(const m of marks){m.position.z+=speed*dt*2;if(m.position.z>12)m.position.z=-120}
+ spawnTimer+=dt;if(spawnTimer>70){spawn();spawnTimer=0}
+ for(let i=traffic.length-1;i>=0;i--){let c=traffic[i];c.position.z+=speed*dt*1.8;if(c.position.z>13){scene.remove(c);traffic.splice(i,1);coins++;localStorage.nrCoins=coins;coinsEl.textContent=coins;continue}
+ if(Math.abs(c.position.x-player.position.x)<1.45&&Math.abs(c.position.z-player.position.z)<2.2){end()}}
+ scoreEl.textContent=Math.floor(score)}
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+updateGarage();
+</script>
+</body></html>
